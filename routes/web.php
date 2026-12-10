@@ -31,6 +31,13 @@ Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::view('/refunds', 'pages.refunds')->name('refunds');
 
+/*
+ * The form lives on the homepage; /contact is the address people type or
+ * link to. A temporary redirect, so it can become its own page later without
+ * browsers having cached the old answer.
+ */
+Route::get('/contact', fn () => redirect('/#contact'))->name('contact');
+
 // A teacher has no reason to send more than a couple; this only stops floods.
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:5,10');

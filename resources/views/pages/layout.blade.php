@@ -86,11 +86,14 @@
     <nav class="nav" aria-label="Main">
       <a href="/">Home</a>
       <a href="{{ route('pricing') }}">Pricing</a>
-      @auth
-        <a href="{{ route('my-games') }}">My games</a>
-      @else
-        <a href="{{ route('login') }}">Log in</a>
-      @endauth
+      {{-- Overridden by the 5xx pages, which must not touch the session or database. --}}
+      @section('account-link')
+        @auth
+          <a href="{{ route('my-games') }}">My games</a>
+        @else
+          <a href="{{ route('login') }}">Log in</a>
+        @endauth
+      @show
     </nav>
   </div>
 </header>
