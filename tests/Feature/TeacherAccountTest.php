@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -30,6 +31,7 @@ class TeacherAccountTest extends TestCase
         Notification::fake();
 
         $this->post('/register', [
+            'started' => $this->started(),
             'name' => 'Ana Profe',
             'email' => 'ana@example.com',
             'password' => 'a long enough password',
@@ -45,6 +47,7 @@ class TeacherAccountTest extends TestCase
     public function test_a_short_password_is_refused(): void
     {
         $this->post('/register', [
+            'started' => $this->started(),
             'name' => 'Ana',
             'email' => 'ana@example.com',
             'password' => 'short1',
@@ -90,6 +93,7 @@ class TeacherAccountTest extends TestCase
         $this->get('/admin')->assertRedirect('/login');
 
         $this->post('/register', [
+            'started' => $this->started(),
             'name' => 'New Teacher',
             'email' => 'new@example.com',
             'password' => 'a long enough password',
@@ -191,10 +195,10 @@ class TeacherAccountTest extends TestCase
         $user = User::factory()->create();
 
         for ($i = 0; $i < 5; $i++) {
-            $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email]);
+            $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email, 'started' => $this->started()]);
         }
 
-        $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email])
+        $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email, 'started' => $this->started()])
             ->assertRedirect('/forgot-password')
             ->assertSessionHasErrors('email');
 
@@ -215,5 +219,11 @@ class TeacherAccountTest extends TestCase
 
         $this->assertNull($user->fresh()->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    /** A form token from a page shown long enough ago to have been filled in (BlockAccountFormBots). */
+    private function started(): string
+    {
+        return Crypt::encryptString((string) (time() - 30));
     }
 }

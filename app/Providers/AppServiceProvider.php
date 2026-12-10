@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -45,5 +46,10 @@ class AppServiceProvider extends ServiceProvider
 
             return $this->app->isProduction() ? $rule->uncompromised() : $rule;
         });
+
+        // The admin lists' pager, in the site's own styles: Laravel's default
+        // needs Tailwind, which the account pages don't load.
+        Paginator::defaultView('account.partials.pagination');
+        Paginator::defaultSimpleView('account.partials.pagination');
     }
 }

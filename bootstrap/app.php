@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockAccountFormBots;
 use App\Http\Middleware\ThrottleAccountMail;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -34,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/feedback',
         ]);
 
-        $middleware->web(append: [ThrottleAccountMail::class]);
+        $middleware->web(append: [ThrottleAccountMail::class, BlockAccountFormBots::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

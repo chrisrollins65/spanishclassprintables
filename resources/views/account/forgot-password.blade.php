@@ -14,11 +14,13 @@
 
     <form class="stack" method="post" action="{{ route('password.email') }}">
       @csrf
+      @include('account.partials.bot-check-fields')
       <div>
         <label for="email">Email</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
         @error('email') <p class="error">{{ $message }}</p> @enderror
       </div>
+      @include('account.partials.turnstile')
       <button class="btn btn-primary btn-block" type="submit">Send the link</button>
     </form>
 

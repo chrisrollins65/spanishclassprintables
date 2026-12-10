@@ -10,6 +10,7 @@
 
     <form class="stack" method="post" action="{{ route('register.store') }}">
       @csrf
+      @include('account.partials.bot-check-fields')
       <div>
         <label for="name">Your name</label>
         <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" maxlength="255" required autofocus>
@@ -31,6 +32,7 @@
         <label for="password_confirmation">Password again</label>
         <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
       </div>
+      @include('account.partials.turnstile')
       <button class="btn btn-primary btn-block" type="submit">Create account</button>
     </form>
 

@@ -103,6 +103,8 @@
   .check input { width: 18px; height: 18px; accent-color: var(--accent); }
   .hint { font-size: .88rem; color: var(--muted); margin-top: 5px; }
   .error { color: #B3261E; font-size: .9rem; margin-top: 5px; font-weight: 700; }
+  /* BlockAccountFormBots' honeypot: off-screen, so only a bot fills it. */
+  .honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .notice { background: #E3F6F4; color: #0B4F4B; border-radius: 12px; padding: 12px 16px; font-weight: 600; margin-top: 18px; }
   .foot { margin-top: 20px; font-size: .95rem; color: var(--muted); text-align: center; }
 
@@ -117,6 +119,10 @@
   .btn-ghost { background: transparent; color: var(--accent); border-color: var(--edge); }
   .btn-ghost:hover { border-color: var(--accent); }
   .btn-block { width: 100%; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager .btn { padding: 8px 16px; font-size: .95rem; }
+  .pager span.btn { opacity: .4; cursor: default; }
+  .pager-where { color: var(--muted); font-size: .9rem; }
 
   footer { color: var(--muted); font-size: .9rem; padding-block: 24px; text-align: center; }
   footer a { color: var(--muted); }

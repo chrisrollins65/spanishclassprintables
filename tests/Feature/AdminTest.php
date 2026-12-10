@@ -49,6 +49,19 @@ class AdminTest extends TestCase
         $this->actingAs($admin)->get('/account')->assertDontSee('aria-label="Shop"', false);
     }
 
+    public function test_a_long_list_pages_with_the_sites_own_pager(): void
+    {
+        $admin = $this->admin();
+        User::factory()->count(30)->create();
+
+        $this->actingAs($admin)->get('/admin')
+            ->assertSee('class="pager"', false)
+            ->assertSee('Page 1 of 2')
+            ->assertSee('/admin?page=2', false)
+            // Laravel's Tailwind pager draws its arrows as SVGs, full-size without Tailwind.
+            ->assertDontSee('<svg', false);
+    }
+
     public function test_admin_rights_come_from_the_config_not_the_row(): void
     {
         // Nothing a teacher can write to their own row can promote them.

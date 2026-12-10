@@ -7,6 +7,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\NoAdminDetour;
+use App\Support\HumanCheck;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -41,8 +42,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         Fortify::loginView(fn () => view('account.login'));
-        Fortify::registerView(fn () => view('account.register'));
-        Fortify::requestPasswordResetLinkView(fn () => view('account.forgot-password'));
+        // The two forms that mail a typed address carry BlockAccountFormBots' checks.
+        Fortify::registerView(fn () => view('account.register', $this->botCheckFields()));
+        Fortify::requestPasswordResetLinkView(fn () => view('account.forgot-password', $this->botCheckFields()));
         Fortify::resetPasswordView(fn (Request $request) => view('account.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(fn () => view('account.verify-email'));
         Fortify::confirmPasswordView(fn () => view('account.confirm-password'));
@@ -52,5 +54,18 @@ class FortifyServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($throttleKey);
         });
+    }
+
+    /**
+     * What a form guarded by BlockAccountFormBots needs to render.
+     *
+     * @return array{started: string, turnstile: bool}
+     */
+    private function botCheckFields(): array
+    {
+        return [
+            'started' => HumanCheck::startedToken(),
+            'turnstile' => HumanCheck::turnstileEnabled(),
+        ];
     }
 }
