@@ -109,6 +109,15 @@ class TeacherGameController extends Controller
             ]);
         }
 
+        // A game the editor cannot open (¡Descríbelo!) would land in the list as
+        // a copy nobody can change, which is all a copy is for.
+        $games = array_keys((array) (json_decode($room->payload, true)['games'] ?? []));
+        if (array_diff($games, array_keys(TeacherGame::LABELS)) !== []) {
+            return back()->withInput()->withErrors([
+                'code' => "That game can't be customized yet. Play it at /j/{$code}.",
+            ]);
+        }
+
         // Claiming the same game twice would leave two copies to tell apart.
         $existing = $request->user()->teacherGames()->where('source_code', $code)->first();
         if ($existing !== null) {

@@ -41,7 +41,7 @@ class FeedbackController extends Controller
             ...$this->rules(),
             'room_code' => ['nullable', 'string', 'regex:/^[A-Z0-9]{4,8}$/'],
             'own_game' => ['nullable', 'string', 'size:26'],
-            'game' => ['nullable', Rule::in(array_keys(TeacherGame::LABELS))],
+            'game' => ['nullable', Rule::in(array_keys(TeacherGame::PLAYED))],
             'source' => ['required', Rule::in(['game', 'next_visit', 'anytime'])],
             'email' => ['nullable', 'email', 'max:255'],
         ]);

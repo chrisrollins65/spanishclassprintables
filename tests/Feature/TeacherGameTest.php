@@ -93,6 +93,19 @@ class TeacherGameTest extends TestCase
         $this->assertSame(0, TeacherGame::count());
     }
 
+    public function test_a_game_the_editor_cannot_open_is_not_claimed(): void
+    {
+        $this->room('DSC123', 'describelo');
+
+        $this->actingAs(User::factory()->create())
+            ->from('/my-games')
+            ->post('/my-games/claim', ['code' => 'DSC123'])
+            ->assertRedirect('/my-games')
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(0, TeacherGame::count());
+    }
+
     public function test_a_malformed_code_is_refused(): void
     {
         $this->actingAs(User::factory()->create())

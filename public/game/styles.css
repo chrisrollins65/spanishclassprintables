@@ -206,6 +206,8 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .team-rows { display: flex; flex-direction: column; gap: clamp(0.3rem, 1.1vh, 0.6rem); width: 100%; }
 .team-row { display: flex; gap: 0.6rem; align-items: center; }
 .team-row input { flex: 1; }
+.team-row .team-remove { flex: none; padding: 0.3em 0.6em; color: var(--muted); }
+.team-row .team-remove:not(:disabled):hover { color: var(--bad); border-color: var(--bad); }
 .team-dot {
   width: 1.5rem; height: 1.5rem; border-radius: 50%; flex: none;
 }
@@ -1501,6 +1503,141 @@ button.team-badge.reroll:hover { filter: brightness(1.15); }
   .timer-ring .bar { transition: none; }
   .clue-cell:not([disabled]):hover { transform: none; }
 }
+
+/* ---------- ¡Descríbelo! ---------- */
+
+/* Setup: the two ways to play are big, explained choices, because which way
+   the class faces is the whole game and a teacher reads it once, here. */
+.dsc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; }
+button.dsc-mode {
+  display: flex; flex-direction: column; gap: 0.15rem; text-align: left;
+  padding: clamp(0.45em, 1.3vh, 0.8em) clamp(0.7em, 1.6vh, 1em);
+  border-color: var(--edge); font-weight: 400;
+}
+button.dsc-mode.chosen, .dsc-setup button.small.chosen { border-color: var(--accent); background: var(--cell-hover); }
+.dsc-mode-name { font-weight: 800; font-size: clamp(0.9rem, 2.2vh, 1.15rem); }
+.dsc-mode-gloss { color: var(--muted); font-size: clamp(0.7rem, 1.6vh, 0.85rem); }
+.dsc-mode-what { font-size: clamp(0.7rem, 1.7vh, 0.9rem); line-height: 1.3; margin-top: 0.15rem; }
+/* Two quiet switches side by side: they change the deck, not the scoring,
+   so they need not shout the way the quiz option does. */
+.dsc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; }
+.dsc-option { display: flex; align-items: center; gap: 0.55rem; text-align: left; padding: 0.35rem 0.6rem; border: 2px solid var(--edge); border-radius: 10px; }
+.dsc-option[hidden] { display: none; }
+.dsc-option label { cursor: pointer; display: flex; flex-direction: column; flex: 1; }
+.dsc-option .option-name { font-weight: 700; font-size: clamp(0.78rem, 1.9vh, 0.95rem); }
+.dsc-option .option-terms { color: var(--muted); font-size: clamp(0.65rem, 1.6vh, 0.8rem); }
+.dsc-option input { width: 1.15rem; height: 1.15rem; flex: none; cursor: pointer; accent-color: var(--accent); }
+
+/* The setup screen is the scroller, full width, so a scrollbar (on a short
+   screen) sits at the window's edge and not in the middle of the page. The
+   content is held to a readable width inside it, in two columns: the game on
+   the left, the teams on the right. A 720p projector fits it without one. */
+.dsc-setup > * { width: 100%; max-width: 64rem; }
+.dsc-setup > .brand-mark { width: auto; }
+.dsc-setup-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(0.8rem, 2.5vw, 2.2rem); align-items: start; }
+.dsc-col { display: flex; flex-direction: column; align-items: center; gap: clamp(0.35rem, 1.3vh, 0.8rem); min-width: 0; }
+.dsc-levels button.dsc-mode { padding: clamp(0.3em, 1vh, 0.6em) clamp(0.6em, 1.3vh, 0.9em); }
+.dsc-levels .dsc-mode-name { font-size: clamp(0.82rem, 2vh, 1.05rem); }
+.dsc-levels .dsc-mode-what { font-size: clamp(0.66rem, 1.6vh, 0.82rem); }
+.dsc-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
+@media (max-width: 56rem) {
+  .dsc-setup-grid { grid-template-columns: 1fr; }
+}
+
+/* Level 3's two words under the line: hints the describer may use. */
+.dsc-allowed-head { text-transform: uppercase; letter-spacing: 0.1em; color: var(--ok); font-weight: 800; font-size: clamp(0.8rem, min(1.7vw, 2.4vh), 1.3rem); margin-top: 0.3em; }
+.dsc-helpers.dsc-allowed li { font-size: clamp(0.95rem, min(2.4vw, 3.6vh), 2.1rem); }
+.dsc-helpers.dsc-allowed li::before { color: var(--ok); }
+
+/* Between turns: who is up, said big enough to be read from the corridor. */
+.dsc-screen .dsc-ready {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(0.4rem, 2vh, 1.2rem); text-align: center;
+}
+.dsc-ready-label { margin: 0; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-size: clamp(0.9rem, 2.4vh, 1.4rem); }
+.dsc-ready-team {
+  display: flex; align-items: center; gap: 0.6em; border: 4px solid; border-radius: 999px;
+  padding: 0.25em 1em; font-weight: 800; font-size: clamp(1.6rem, min(6vw, 8vh), 4.5rem);
+}
+.dsc-ready-line { margin: 0; font-size: clamp(1rem, min(2.6vw, 3.4vh), 2rem); max-width: 50rem; }
+.dsc-gloss { margin: 0; color: var(--muted); font-size: clamp(0.8rem, min(1.8vw, 2.4vh), 1.3rem); max-width: 50rem; }
+.dsc-toast { margin: 0; color: var(--gold); font-weight: 700; font-size: clamp(0.9rem, 2.4vh, 1.4rem); }
+.dsc-plus { color: var(--gold); font-size: 0.6em; }
+
+/* The card. The picture and the word on the left, what helps or what is
+   banned on the right, in the team's colour so the room knows whose card. */
+.dsc-card-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(0.4rem, 1.6vh, 1rem); }
+.dsc-card {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(0.6rem, 2vw, 2rem); align-items: center;
+  background: var(--panel); border: 4px solid var(--team, var(--edge)); border-radius: 18px;
+  padding: clamp(0.6rem, 2.4vh, 2rem) clamp(0.8rem, 2.4vw, 2.4rem);
+}
+.dsc-face { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.dsc-pic { font-size: clamp(3rem, min(11vw, 20vh), 11rem); line-height: 1.1; }
+.dsc-word { font-weight: 800; text-transform: uppercase; line-height: 1.05; font-size: clamp(1.8rem, min(5.6vw, 9vh), 5.5rem); overflow-wrap: anywhere; }
+.dsc-word-gloss { color: var(--muted); font-size: clamp(0.9rem, min(2vw, 3vh), 1.6rem); margin-top: 0.2em; }
+.dsc-side { min-width: 0; display: flex; flex-direction: column; gap: clamp(0.3rem, 1.4vh, 0.9rem); }
+.dsc-helpers, .dsc-taboo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(0.1rem, 0.8vh, 0.5rem); }
+.dsc-helpers li, .dsc-taboo li { font-size: clamp(1.1rem, min(3vw, 4.6vh), 2.7rem); line-height: 1.2; }
+.dsc-helpers li::before { content: '•'; color: var(--accent); margin-right: 0.35em; }
+.dsc-taboo li::before { content: '✕'; color: var(--bad); margin-right: 0.45em; font-size: 0.7em; vertical-align: 0.1em; }
+.dsc-helpers i, .dsc-taboo i, .dsc-ban-line i { color: var(--muted); font-size: 0.55em; margin-left: 0.45em; font-weight: 400; }
+.dsc-taboo-head { text-transform: uppercase; letter-spacing: 0.1em; color: var(--bad); font-weight: 800; font-size: clamp(0.9rem, min(2vw, 2.8vh), 1.6rem); }
+.dsc-ban-line {
+  background: rgba(255, 122, 94, 0.14); border-left: 5px solid var(--bad); border-radius: 8px;
+  padding: 0.2em 0.6em; font-size: clamp(0.95rem, min(2.4vw, 3.4vh), 2rem);
+}
+.dsc-ban-line .x { color: var(--bad); margin-right: 0.4em; }
+.dsc-frames { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.dsc-chip { border: 2px solid var(--edge); border-radius: 999px; padding: 0.1em 0.7em; font-size: clamp(0.9rem, min(2vw, 3vh), 1.6rem); }
+.dsc-chip.level2 { border-color: var(--accent); color: var(--accent-hover); }
+
+/* Clock and the three answers, along the bottom where the teacher's hand is. */
+.dsc-actions { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 2vw, 2rem); flex-wrap: wrap; }
+.dsc-status { display: flex; align-items: center; gap: 0.6rem; }
+.dsc-clock { font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(1.6rem, min(4vw, 6vh), 3.6rem); min-width: 3.2ch; text-align: center; }
+.dsc-clock.urgent { color: var(--bad); }
+.dsc-count { font-weight: 800; font-size: clamp(1rem, min(2.4vw, 3.4vh), 2rem); }
+button.dsc-got { background: var(--ok); border-color: var(--ok); color: var(--on-bright); }
+button.dsc-got:hover { filter: brightness(1.08); background: var(--ok); }
+button.dsc-banned { border-color: var(--bad); color: var(--bad); }
+
+/* After a turn: what happened, card by card, and a way to fix a miscount. */
+.dsc-log { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; max-width: 60rem; }
+.dsc-log li { font-size: clamp(0.9rem, min(2vw, 2.8vh), 1.5rem); }
+.dsc-log .mark { font-weight: 800; margin-right: 0.3em; }
+.dsc-log-got .mark { color: var(--ok); }
+.dsc-log-skip { color: var(--muted); }
+.dsc-log-banned .mark { color: var(--bad); }
+.dsc-adjust { align-items: center; }
+.dsc-adjust button { font-size: clamp(1rem, 2.6vh, 1.5rem); min-width: 2.4em; padding: 0.2em 0.6em; }
+.dsc-total { font-weight: 800; color: var(--gold); font-size: clamp(1.2rem, 3vh, 2rem); min-width: 2ch; }
+
+/* The end. */
+.dsc-podium { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; width: min(100%, 32rem); }
+.dsc-podium li {
+  display: flex; align-items: center; gap: 0.6rem; background: var(--panel); border: 2px solid; border-radius: 12px;
+  padding: 0.3em 0.9em; font-size: clamp(0.95rem, 2.6vh, 1.6rem);
+}
+.dsc-podium li.winner { border-width: 4px; font-weight: 800; }
+.dsc-podium .crown { width: 1.4em; }
+.dsc-podium .name { flex: 1; text-align: left; }
+.dsc-podium .pts { color: var(--gold); font-weight: 800; }
+.dsc-review { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1rem; max-width: 50rem; }
+.dsc-review li, .dsc-bank li { display: flex; align-items: baseline; gap: 0.35em; font-size: clamp(0.85rem, 2.2vh, 1.2rem); }
+.dsc-review i, .dsc-bank i, .dsc-dw i { color: var(--muted); font-size: 0.85em; }
+
+/* The word list overlay: animals, then the describing words by frame. */
+.dsc-list-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+.dsc-bank { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(13rem, 22vw, 24rem), 1fr)); gap: 0.35rem 1.2rem; }
+/* The guessers read this one from their seats: as big as six columns allow. */
+.dsc-bank li { font-size: clamp(1rem, min(1.9vw, 3.4vh), 1.9rem); }
+.dsc-dw h3 { margin: 0 0 0.3rem; display: flex; gap: 0.6rem; align-items: baseline; color: var(--gold); font-size: clamp(0.95rem, 2.4vh, 1.3rem); }
+.dsc-dw ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.15rem 1rem; }
+.dsc-dw li { font-size: clamp(0.8rem, 2vh, 1.1rem); }
+.dsc-dw li b { margin-right: 0.35em; }
+
 
 /* ---------- Phones ---------- */
 

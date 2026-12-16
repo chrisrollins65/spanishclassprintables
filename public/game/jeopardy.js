@@ -15,17 +15,6 @@
 (function () {
   'use strict';
 
-  /* One colour per team, and so the team limit: setup stops adding rows when
-   * these run out. Eight, for a class split into pairs or threes.
-   *
-   * The logo's pink, teal and gold lead, so the common case — two or three
-   * teams — is the brand's own colours; the rest fill the hue gaps those leave.
-   * The order matters as much as the list: adjacent entries land side by side on
-   * the score strip, so no two neighbours may read as the same team from the
-   * back of the room. None of them may stray into --bad's orange-red either,
-   * which on this site means a wrong answer.
-   */
-  const TEAM_COLORS = ['#E71F69', '#00A89F', '#F8B31A', '#5B8DD9', '#BE0087', '#63BE5A', '#8C6FD9', '#C9713A'];
   /* How long the class gets to write, offered as a choice rather than fixed.
    *
    * The answer is one word on a line of a sheet, and 45 seconds of silence over
@@ -38,38 +27,6 @@
   const DEFAULT_SECONDS = 30;
   const AUDIO_SECONDS = 45;
 
-  /* Every team gets an animal, dealt at random.
-   *
-   * Dealt, not chosen: a class asked to pick mascots spends ten minutes voting
-   * and the teacher never gets them back. Setup opens with the teams already
-   * named, so the quick path is still one press of ¡Empezar!; a tap on the
-   * animal deals another, for the group that really minds.
-   *
-   * The names are real Spanish — article, plural, gender — so even the team
-   * name is a bit of vocabulary. Left out on purpose: any animal a child gets
-   * called as an insult (cerdos, burros, vacas, ratas, monos, ballenas). A team
-   * name is shouted across the room all period.
-   */
-  const MASCOTS = [
-    { emoji: '🐯', name: 'Los Tigres' },
-    { emoji: '🦊', name: 'Los Zorros' },
-    { emoji: '🐸', name: 'Las Ranas' },
-    { emoji: '🐙', name: 'Los Pulpos' },
-    { emoji: '🦁', name: 'Los Leones' },
-    { emoji: '🐢', name: 'Las Tortugas' },
-    { emoji: '🐧', name: 'Los Pingüinos' },
-    { emoji: '🦉', name: 'Los Búhos' },
-    { emoji: '🐬', name: 'Los Delfines' },
-    { emoji: '🐼', name: 'Los Pandas' },
-    { emoji: '🦄', name: 'Los Unicornios' },
-    { emoji: '🦈', name: 'Los Tiburones' },
-    { emoji: '🦒', name: 'Las Jirafas' },
-    { emoji: '🦋', name: 'Las Mariposas' },
-    { emoji: '🐨', name: 'Los Koalas' },
-    { emoji: '🐉', name: 'Los Dragones' },
-    { emoji: '🐝', name: 'Las Abejas' },
-    { emoji: '🐺', name: 'Los Lobos' },
-  ];
 
   // How long the "last seconds" of the writing timer are: ticking, and red.
   const URGENT_SECONDS = 5;
@@ -77,6 +34,7 @@
   const { el, englishToggle, canSpeakSpanish, speak, openVocab, listLabel, reviewButton, howToButton,
     brandMark, moreGames, afterGame, DEFAULT_RATE, normalizeRate, rateRow } = window.RoomUI;
   const fx = window.RoomFX;
+  const { COLORS: TEAM_COLORS, mascotFor, teamList, teamBadge } = window.RoomTeams;
 
   /* Half a square, bought by the team that needs the word list.
    *
@@ -251,16 +209,11 @@
       el('p', 'muted', 'Escribe los nombres de los equipos. Toca el animal para cambiarlo.')
     );
 
-    const rows = el('div', 'team-rows');
+    /* One team up to eight. One team is the whole class against the board,
+     * playing for a total: every rule still holds, there is just nobody to
+     * steal the square when they miss. */
+    const { rows, addBtn } = teamList(teams);
     wrap.append(rows);
-    teams.forEach((t, i) => rows.append(teamRow(rows, i, t)));
-
-    const addBtn = el('button', 'ghost small', '+ Añadir equipo');
-    addBtn.onclick = () => {
-      if (rows.children.length >= TEAM_COLORS.length) return;
-      rows.append(teamRow(rows, rows.children.length, null));
-      addBtn.disabled = rows.children.length >= TEAM_COLORS.length;
-    };
 
     /* Which rows are read aloud is NOT asked here.
      *
@@ -334,7 +287,7 @@
             score: 0,
           };
         });
-      if (teams.length < 2) return;
+      if (!teams.length) return;
       const priced = priceBox.checked && !priceRow.hidden;
       writePeekPref(priced);
       // On the game, not read back off the preference: a teacher who changes
@@ -372,23 +325,34 @@
    */
   function howToSteps(playing) {
     const daily = playing ? playing.daily : pickDailyCell();
+    // One team is the class against the board: nobody else reads out, the
+    // same team picks every time, and there is nobody to beat.
+    const solo = !!playing && playing.teams.length === 1;
     return [
       {
         icon: '👥',
         // No word on how many sheets: one per team or one per student is the
         // teacher's call (the printed How to Play page offers both).
-        es: `Formen equipos: de 2 a ${TEAM_COLORS.length}.`,
-        en: `Make teams, 2 to ${TEAM_COLORS.length} of them.`,
+        es: solo
+          ? 'Toda la clase juega como un solo equipo.'
+          : `Formen equipos: de 1 a ${TEAM_COLORS.length}.`,
+        en: solo
+          ? 'The whole class plays as one team.'
+          : `Make teams, 1 to ${TEAM_COLORS.length} of them.`,
       },
       {
         icon: '🎯',
-        es: 'El equipo al que le toca elige una categoría y un valor.',
-        en: 'The team whose turn it is picks a category and a value.',
+        es: solo ? 'El equipo elige una categoría y un valor.' : 'El equipo al que le toca elige una categoría y un valor.',
+        en: solo ? 'The team picks a category and a value.' : 'The team whose turn it is picks a category and a value.',
       },
       {
         icon: '✏️',
-        es: 'Todos los equipos escriben la respuesta en su hoja, no solo el equipo que eligió.',
-        en: 'Every team writes the answer on its sheet, not just the team that picked.',
+        es: solo
+          ? 'Todos escriben la respuesta en su hoja.'
+          : 'Todos los equipos escriben la respuesta en su hoja, no solo el equipo que eligió.',
+        en: solo
+          ? 'Everyone writes the answer on their sheet.'
+          : 'Every team writes the answer on its sheet, not just the team that picked.',
       },
       // Not something the site can enforce — the answers are on paper — but
       // without it the teams reading out later just copy whatever the first
@@ -398,7 +362,11 @@
         es: 'Cuando todos terminan de escribir, ¡lápices abajo! Ya nadie puede cambiar su respuesta.',
         en: 'When everyone has finished writing, pencils down! Nobody can change their answer after that.',
       },
-      {
+      solo ? {
+        icon: '🗣️',
+        es: 'El equipo lee su respuesta. ¡Si acierta, gana los puntos!',
+        en: 'The team reads its answer. If it is right, it wins the points!',
+      } : {
         icon: '🗣️',
         es: 'Primero lee el equipo que eligió. Si falla, lee el siguiente. ¡El primero que acierta gana los puntos!',
         en: 'The team that picked reads its answer first. If it is wrong, the next team reads theirs. The first team to get it right wins the points!',
@@ -411,7 +379,11 @@
       // "Nobody loses points" is for the teacher who knows the TV show, where a
       // wrong answer costs its value. Nothing subtracts on the board here — the
       // final wager is the one place anything does, and it says so itself.
-      {
+      solo ? {
+        icon: '🔄',
+        es: 'Después de cada pista, el equipo elige otra casilla. En el tablero nadie pierde puntos.',
+        en: 'After every clue the team picks another square. Nobody loses points on the board.',
+      } : {
         icon: '🔄',
         es: finalClue()
           ? 'Después de cada pista, le toca al siguiente equipo. En el tablero nadie pierde puntos.'
@@ -426,8 +398,12 @@
        * that the game does not end when the board does. */
       finalClue() && {
         icon: '💸',
-        es: 'Al final, cada equipo apuesta parte de su dinero en una última pista. ¡Si acierta, lo gana; si falla, lo pierde!',
-        en: 'At the end, every team bets some of its money on one last clue. Right: it wins the bet. Wrong: it loses it.',
+        es: solo
+          ? 'Al final, el equipo apuesta parte de su dinero en una última pista. ¡Si acierta, lo gana; si falla, lo pierde!'
+          : 'Al final, cada equipo apuesta parte de su dinero en una última pista. ¡Si acierta, lo gana; si falla, lo pierde!',
+        en: solo
+          ? 'At the end, the team bets some of its money on one last clue. Right: it wins the bet. Wrong: it loses it.'
+          : 'At the end, every team bets some of its money on one last clue. Right: it wins the bet. Wrong: it loses it.',
       },
       /* Only when the teacher switched it on, which is why this panel takes
        * the game in progress rather than reading the preference: the rules the
@@ -435,10 +411,18 @@
        * the option is off must not hear about a move nobody can make. */
       playing && playing.priced && {
         icon: '📖',
-        es: `Cada equipo tiene ${PEEK_ALLOWANCE} comodines: puede pedir ver ${listLabel(room.type).noun} y ganar la mitad de la casilla. Los demás equipos la ganan entera.`,
-        en: `If they are stuck, a team can ask to see the word list: they win half the square, and the other teams win it whole. ${PEEK_ALLOWANCE} times per team.`,
+        es: solo
+          ? `El equipo tiene ${PEEK_ALLOWANCE} comodines: puede pedir ver ${listLabel(room.type).noun} y ganar la mitad de la casilla.`
+          : `Cada equipo tiene ${PEEK_ALLOWANCE} comodines: puede pedir ver ${listLabel(room.type).noun} y ganar la mitad de la casilla. Los demás equipos la ganan entera.`,
+        en: solo
+          ? `If they are stuck, the team can ask to see the word list and win half the square. ${PEEK_ALLOWANCE} times a game.`
+          : `If they are stuck, a team can ask to see the word list: they win half the square, and the other teams win it whole. ${PEEK_ALLOWANCE} times per team.`,
       },
-      {
+      solo ? {
+        icon: '🏆',
+        es: '¿Cuánto dinero consigue la clase?',
+        en: 'How much money can the class win?',
+      } : {
         icon: '🏆',
         es: finalClue()
           ? 'Después de la apuesta final, gana el equipo con más dinero.'
@@ -450,17 +434,6 @@
     ].filter(Boolean);
   }
 
-  function mascotFor(emoji) {
-    return MASCOTS.find(m => m.emoji === emoji) || null;
-  }
-
-  // Any animal no other row on the setup screen already has.
-  function dealMascot(rows, except) {
-    const taken = new Set([...rows.children].map(r => r.dataset.mascot));
-    const free = MASCOTS.filter(m => !taken.has(m.emoji) && m.emoji !== except);
-    const pool = free.length ? free : MASCOTS;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
 
   /* One square is worth double.
    *
@@ -485,48 +458,6 @@
     return state.daily === `${c}-${r}`;
   }
 
-  /* One team on the setup screen. `team` is a saved team, or null to deal a
-   * fresh one. The row is dealt before it joins the list so the deal can see
-   * which animals the other rows already hold. */
-  function teamRow(rows, i, team) {
-    const row = el('div', 'team-row');
-    const mascot = (team && mascotFor(team.mascot)) || dealMascot(rows);
-    row.dataset.mascot = mascot.emoji;
-
-    const badge = el('button', 'team-badge reroll', mascot.emoji);
-    badge.style.background = TEAM_COLORS[i % TEAM_COLORS.length];
-    badge.title = 'Otro animal';
-    badge.setAttribute('aria-label', 'Otro animal');
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = team ? team.name : mascot.name;
-    input.maxLength = 24;
-
-    badge.onclick = () => {
-      const old = mascotFor(row.dataset.mascot);
-      const next = dealMascot(rows, row.dataset.mascot);
-      row.dataset.mascot = next.emoji;
-      badge.textContent = next.emoji;
-      // A name the teacher typed is theirs; only the dealt name follows the
-      // animal, or "Los Tigres" would end up with a frog on it.
-      if (old && input.value.trim() === old.name) input.value = next.name;
-      badge.classList.remove('spin');
-      void badge.offsetWidth;
-      badge.classList.add('spin');
-    };
-
-    row.append(badge, input);
-    return row;
-  }
-
-  /* A team's colour with its animal on it, everywhere the team is named. A
-   * team saved before mascots existed still gets its plain colour dot. */
-  function teamBadge(team) {
-    const badge = el('span', 'team-badge', team.mascot || '');
-    badge.style.background = team.color;
-    return badge;
-  }
 
   /* ---------- board ---------- */
 
@@ -1314,7 +1245,9 @@
       el('h2', 'modal-title', '¿Usar un comodín?'),
       el('p', 'confirm-team', null, [teamBadge(team), el('span', null, team.name)]),
       drop,
-      el('p', 'modal-note', `Ver ${label.noun}. Los demás equipos ganan la casilla entera.`),
+      el('p', 'modal-note', state.teams.length > 1
+        ? `Ver ${label.noun}. Los demás equipos ganan la casilla entera.`
+        : `Ver ${label.noun}.`),
       el('p', 'modal-left', `Comodines restantes: ${after}`)
     );
 

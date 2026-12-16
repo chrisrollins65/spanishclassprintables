@@ -30,7 +30,7 @@ class GameEventController extends Controller
             'own_game' => ['nullable', 'string', 'size:26'],
             'events' => ['required', 'array', 'max:'.self::MAX_BATCH],
             'events.*.event' => ['required', 'string', 'max:40'],
-            'events.*.game' => ['nullable', 'string', 'in:'.implode(',', array_keys(TeacherGame::LABELS))],
+            'events.*.game' => ['nullable', 'string', 'in:'.implode(',', array_keys(TeacherGame::PLAYED))],
             'events.*.data' => ['nullable', 'array'],
         ]);
 

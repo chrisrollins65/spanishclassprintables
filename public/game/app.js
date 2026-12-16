@@ -15,6 +15,7 @@
   const MODES = {
     jeopardy: { label: 'Concurso por equipos', mount: (root, room) => window.Jeopardy.mount(root, room) },
     bingo: { label: 'Bingo', mount: (root, room) => window.Bingo.mount(root, room) },
+    describelo: { label: '¡Descríbelo!', mount: (root, room) => window.Describelo.mount(root, room) },
   };
 
   function play(key, room) {

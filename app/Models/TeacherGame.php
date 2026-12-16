@@ -32,6 +32,16 @@ class TeacherGame extends Model
         'jeopardy' => 'Team quiz',
     ];
 
+    /**
+     * Every game a room can hold: the ones a teacher can make, and the ones
+     * that only come published from a pack. Events, feedback and Insights
+     * answer to this list; making or copying a game answers to LABELS.
+     */
+    public const PLAYED = [
+        ...self::LABELS,
+        'describelo' => '¡Descríbelo!',
+    ];
+
     protected $fillable = ['theme', 'games', 'kind', 'source_code', 'payload', 'written_by'];
 
     protected function casts(): array
@@ -508,7 +518,7 @@ class TeacherGame extends Model
     public function gameLabels(): array
     {
         return array_values(array_map(
-            fn (string $key): string => self::LABELS[$key] ?? ucfirst($key),
+            fn (string $key): string => self::PLAYED[$key] ?? ucfirst($key),
             array_filter(explode(',', $this->games)),
         ));
     }

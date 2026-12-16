@@ -55,6 +55,13 @@ class FeedbackTest extends TestCase
         $this->assertSame('game', $feedback->source);
     }
 
+    public function test_a_game_only_published_from_a_pack_can_be_rated(): void
+    {
+        $this->answer(['game' => 'describelo']);
+
+        $this->assertSame('describelo', Feedback::sole()->game);
+    }
+
     public function test_the_comment_lands_on_the_row_the_tap_made(): void
     {
         $this->answer(['rating' => 2]);

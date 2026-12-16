@@ -71,6 +71,22 @@ class GameEventTest extends TestCase
         $this->assertSame(['teams' => 3], GameEvent::sole()->data);
     }
 
+    public function test_describelo_reports_its_cards_though_no_teacher_can_make_one(): void
+    {
+        $this->room();
+
+        $this->report(['events' => [
+            ['event' => 'game_started', 'game' => 'describelo', 'data' => ['mode' => 'front', 'teams' => 4, 'level' => 2]],
+            ['event' => 'card_resolved', 'game' => 'describelo', 'data' => ['card' => 'el perro', 'result' => 'banned']],
+        ]]);
+
+        $events = GameEvent::orderBy('id')->get();
+        $this->assertSame(['describelo', 'describelo'], $events->pluck('game')->all());
+        $this->assertSame(['mode' => 'front', 'teams' => 4, 'level' => 2], $events[0]->data);
+        $this->assertSame(['card' => 'el perro', 'result' => 'banned'], $events[1]->data);
+        $this->assertArrayNotHasKey('describelo', TeacherGame::LABELS);
+    }
+
     public function test_a_value_that_is_not_plain_is_dropped_and_a_long_one_is_cut(): void
     {
         $this->room();

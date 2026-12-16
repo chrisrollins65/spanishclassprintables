@@ -111,7 +111,7 @@ class Insights
     public function byGame(): array
     {
         $rows = [];
-        foreach (TeacherGame::LABELS as $key => $label) {
+        foreach (TeacherGame::PLAYED as $key => $label) {
             $started = $this->events('game_started')->where('game', $key)->count();
             $finished = $this->events('game_finished')->where('game', $key)->count();
             $rows[] = ['game' => $label, 'started' => $started, 'finished' => $finished, 'finish_rate' => $this->percent($finished, $started)];

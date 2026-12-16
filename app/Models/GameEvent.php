@@ -44,13 +44,14 @@ class GameEvent extends Model
     public const BROWSER_EVENTS = [
         'room_opened' => [],
         'code_not_found' => ['code'],
-        'game_started' => ['mode', 'pattern', 'teams', 'priced'],
+        'game_started' => ['mode', 'pattern', 'teams', 'priced', 'level'],
         'game_resumed' => [],
-        'game_finished' => ['duration', 'teams', 'calls', 'how'],
+        'game_finished' => ['duration', 'teams', 'calls', 'how', 'guessed'],
         'how_to_opened' => [],
         'vocab_reviewed' => [],
         'clue_resolved' => ['category', 'clue', 'value', 'answered'],
         'bingo_checked' => ['valid'],
+        'card_resolved' => ['card', 'result'],
         'no_spanish_voice' => [],
         'js_error' => ['message', 'source', 'line'],
     ];
