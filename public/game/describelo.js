@@ -337,7 +337,7 @@
           el('div', 'dsc-options', null, [core.row, recycle.row]),
         ]),
       ]),
-      el('div', 'award-row', null, [howToButton(root, rules), wordListButton(), start]),
+      el('div', 'award-row', null, [howToButton(root, rules, { lang: game.lang }), wordListButton(), start]),
       el('div', 'dsc-links', null, [moreGames(), feedbackLink(root, room), window.RoomUI.backToMyGames(room)].filter(Boolean))
     );
     root.append(wrap);
@@ -444,7 +444,7 @@
     root.innerHTML = '';
     const screen = el('section', 'board-screen dsc-screen');
     const controls = el('div', 'award-row');
-    controls.append(fx.muteButton(), coveringButton(howToButton(root, () => howToSteps({ mode: state.mode, level: state.level, turn: state.turn, teams: state.teams.length }), { compact: true }), '.howto-screen'),
+    controls.append(fx.muteButton(), coveringButton(howToButton(root, () => howToSteps({ mode: state.mode, level: state.level, turn: state.turn, teams: state.teams.length }), { compact: true, lang: game.lang }), '.howto-screen'),
       wordListButton(true), endButton());
     screen.append(window.RoomUI.topBar(left, title(), controls), body, scoreStrip());
     root.append(screen);

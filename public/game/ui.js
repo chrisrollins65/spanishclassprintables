@@ -939,31 +939,38 @@
    * Numbered, because the list runs down one column and then the next, and
    * without numbers a reader goes across the rows instead.
    */
-  function openHowTo(container, steps) {
+  /* `lang` is the language the class is learning. A deck that teaches English
+   * leads with the English line and keeps the Spanish underneath as the help,
+   * the mirror of every Spanish deck. The class names stay as they are: the
+   * second line is always the one the toggle hides. */
+  function openHowTo(container, steps, lang = 'es') {
     window.RoomAnalytics.track('how_to_opened');
     const screen = el('section', 'clue-screen howto-screen');
+    const en = lang === 'en';
     let showing = true;
 
     const head = el('div', 'clue-head');
-    head.append(el('div', 'where', 'Cómo se juega'), el('div', 'note howto-en', 'How to play'));
+    head.append(el('div', 'where', en ? 'How to play' : 'Cómo se juega'), el('div', 'note howto-en', en ? 'Cómo se juega' : 'How to play'));
 
     const list = el('ol', 'howto-steps');
     steps().forEach(step => {
       list.append(el('li', 'howto-step', null, [
         el('span', 'howto-icon', step.icon),
-        el('div', 'howto-text', null, [el('p', 'howto-es', step.es), el('p', 'howto-en', step.en)]),
+        el('div', 'howto-text', null, [el('p', 'howto-es', en ? step.en : step.es), el('p', 'howto-en', en ? step.es : step.en)]),
       ]));
     });
     const body = el('div', 'clue-body howto-body', null, [list]);
 
-    const english = el('button', 'small', 'Ocultar el inglés');
+    const hideLabel = en ? 'Hide the Spanish' : 'Ocultar el inglés';
+    const showLabel = en ? 'Show in Spanish' : 'Ver en inglés';
+    const english = el('button', 'small', hideLabel);
     english.onclick = () => {
       showing = !showing;
       screen.querySelectorAll('.howto-en').forEach(e => { e.hidden = !showing; });
-      english.textContent = showing ? 'Ocultar el inglés' : 'Ver en inglés';
+      english.textContent = showing ? hideLabel : showLabel;
     };
 
-    const close = el('button', 'primary', 'Cerrar');
+    const close = el('button', 'primary', en ? 'Close' : 'Cerrar');
     close.onclick = () => {
       document.removeEventListener('keydown', onKey, true);
       screen.remove();
@@ -990,14 +997,15 @@
    * corner is already full. Never `primary`, for the reason reviewButton gives.
    */
   function howToButton(container, steps, opts = {}) {
+    const en = opts.lang === 'en';
     const btn = opts.compact
       ? el('button', 'ghost small howto-btn', '❓')
-      : el('button', null, '❓ Cómo se juega');
+      : el('button', null, en ? '❓ How to play' : '❓ Cómo se juega');
     if (opts.compact) {
-      btn.title = 'Cómo se juega · How to play';
-      btn.setAttribute('aria-label', 'Cómo se juega');
+      btn.title = en ? 'How to play · Cómo se juega' : 'Cómo se juega · How to play';
+      btn.setAttribute('aria-label', en ? 'How to play' : 'Cómo se juega');
     }
-    btn.onclick = () => openHowTo(container, steps);
+    btn.onclick = () => openHowTo(container, steps, opts.lang);
     return btn;
   }
 
