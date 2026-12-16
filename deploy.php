@@ -47,13 +47,17 @@ task('deploy:update_code', function () {
     // and installs everything fresh, so every timestamp differs. Files are copied, not hard-linked, so nothing
     // written later in one release can change another.
     $reuse = has('previous_release')
-        ? ['--checksum', '--copy-dest={{previous_release}}']
+        ? ['--checksum', '--copy-dest='.parse('{{previous_release}}')]
         : [];
 
     // node_modules/ is uploaded, unlike in the other sites: Browsershot needs puppeteer at runtime to drive the
     // Chrome that Ansible installs. CI prunes it to production packages, and .npmrc keeps puppeteer from
     // downloading a Chromium of its own.
     upload(__DIR__.'/', '{{release_path}}', [
+        // Deployer doesn't fill in {{placeholders}} inside rsync options (hence parse() above: rsync skips a
+        // --copy-dest that doesn't exist). No -P, only the closing totals, so the CI log doesn't list every file.
+        'flags' => '-az',
+        'display_stats' => true,
         'options' => [
             ...$reuse,
             '--exclude=/.git',
