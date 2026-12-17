@@ -38,6 +38,11 @@
   const CARDS_PER_UNTIMED_TURN = 3;
   // The last seconds of a turn tick and go red, as the quiz's writing clock does.
   const URGENT_SECONDS = 5;
+  /* Time the teacher can hand back: a little at a time on the clock, more
+   * when a turn that already ended is reopened. A team that lost time to a
+   * fire drill or a visitor at the door should not lose its turn for it. */
+  const ADD_SECONDS = 15;
+  const REOPEN_SECONDS = 30;
   // Cards the end screen offers for review: the ones the class missed most.
   const REVIEW_MAX = 10;
 
@@ -61,6 +66,10 @@
         4: ['Cinco prohibidas', 'Five banned words', 'Sin frases. 5 palabras prohibidas. Sin gestos.'],
       },
       endTurn: 'Terminar turno',
+      addTime: s => `+${s} s`,
+      addTimeTitle: s => `Dar ${s} segundos más`,
+      keepGoing: s => `Seguir el turno: +${s} s`,
+      oneMore: 'Una tarjeta más',
       allowed: 'Sí puedes decir:',
       pickTeam: 'Toca un equipo para darle el turno',
       turnLength: ['Cada turno', 'Each turn'],
@@ -117,6 +126,10 @@
         4: ['Five banned words', 'Cinco prohibidas', 'No starters. 5 banned words. No gestures.'],
       },
       endTurn: 'End turn',
+      addTime: s => `+${s} s`,
+      addTimeTitle: s => `Give ${s} more seconds`,
+      keepGoing: s => `Keep going: +${s} s`,
+      oneMore: 'One more card',
       allowed: 'You can say:',
       pickTeam: 'Tap a team to give them the turn',
       turnLength: ['Each turn', 'Cada turno'],
@@ -481,6 +494,7 @@
     state.phase = 'card';
     state.turnSeconds = state.turn;
     state.timeLeft = state.turn * 1000;
+    state.turnCards = CARDS_PER_UNTIMED_TURN;
     if (!nextCard()) return;
     fx.play('step');
     renderCard();
@@ -523,9 +537,18 @@
     // the team is stuck), and an untimed turn has no clock to end it.
     const endTurnBtn = el('button', 'ghost small', S.endTurn);
     endTurnBtn.onclick = () => endTurn(false);
+    // Pressed as often as it is needed, paused or running.
+    const addTime = el('button', 'ghost small', S.addTime(ADD_SECONDS));
+    addTime.title = S.addTimeTitle(ADD_SECONDS);
+    addTime.onclick = () => {
+      state.timeLeft += ADD_SECONDS * 1000;
+      if (ticker) runClock();
+      else save();
+      paintClock();
+    };
     const status = el('div', 'dsc-status', null, state.turn
-      ? [clock, pause, endTurnBtn]
-      : [el('div', 'dsc-count', S.cardOf(state.turnLog.length + 1, CARDS_PER_UNTIMED_TURN)), endTurnBtn]);
+      ? [clock, addTime, pause, endTurnBtn]
+      : [el('div', 'dsc-count', S.cardOf(state.turnLog.length + 1, turnCards())), endTurnBtn]);
 
     const got = el('button', 'dsc-got big', S.got);
     got.onclick = () => resolve('got');
@@ -585,10 +608,29 @@
     state.current = null;
     window.RoomAnalytics.track('card_resolved', { card: card.word, result });
 
-    const untimedDone = !state.turn && state.turnLog.length >= CARDS_PER_UNTIMED_TURN;
+    const untimedDone = !state.turn && state.turnLog.length >= turnCards();
     if (untimedDone) return endTurn(false);
     if (!nextCard()) return;
     renderCard();
+  }
+
+  // How many cards this untimed turn runs to: three, plus any the teacher
+  // handed back. A game saved before the allowance existed has the three.
+  function turnCards() {
+    return state.turnCards || CARDS_PER_UNTIMED_TURN;
+  }
+
+  /* The same team's turn again, after it ended: more seconds on a timed turn,
+   * one more card on an untimed one. The cards already played stay in the
+   * turn, so the summary afterwards is the whole turn. */
+  function reopenTurn() {
+    state.phase = 'card';
+    if (state.turn) state.timeLeft = REOPEN_SECONDS * 1000;
+    else state.turnCards = state.turnLog.length + 1;
+    if (!nextCard()) return;
+    fx.play('step');
+    renderCard();
+    if (state.turn) runClock();
   }
 
   /* ---------- the clock ---------- */
@@ -682,13 +724,16 @@
       renderReady();
     };
 
+    const more = el('button', 'ghost big', state.turn ? S.keepGoing(REOPEN_SECONDS) : S.oneMore);
+    more.onclick = reopenTurn;
+
     const head = el('div', 'dsc-ready-team', null, [teamBadge(t), el('span', null, t.name), el('span', 'dsc-plus', `+${S.thisTurn(points)}`)]);
     head.style.borderColor = t.color;
     body.append(
       el('p', 'dsc-ready-label', state.timedOut ? S.timeUp : S.turnOver),
       head, log,
       el('div', 'award-row dsc-adjust', null, [minus, total, plus]),
-      go
+      el('div', 'award-row', null, [more, go])
     );
     screenWith(el('div'), body);
     go.focus();
